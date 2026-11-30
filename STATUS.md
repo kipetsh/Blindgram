@@ -1,20 +1,23 @@
 # Project status / handoff
 
 **Current milestone:** v0.1.0  
-**Status:** Repository setup only; no Android source imported and no APK built.
+**Status:** Source-import automation added; upstream source has not yet been imported and no APK built.
 
 ## Completed
 - [x] Created repository
-- [x] Added initial README, AGENTS instructions and roadmap
+- [x] Added project instructions, roadmap and handoff
+- [x] Added manual source import workflow to create a separate `telegram-source-import` branch
+- [x] Added debug APK build workflow
 
-## Next task
-1. Inspect and choose the upstream Telegram Android source/revision.
-2. Establish the source in this repository while preserving upstream licensing.
-3. Identify the minimum build prerequisites and safe credential setup.
-4. Set up cloud build and confirm a debug APK is produced.
+## Next
+1. Run the **Import Telegram Android source** workflow from GitHub Actions.
+2. Review the imported branch and its submodule initialization.
+3. Check the **Android debug build** workflow result and fix build issues.
+4. Apply Blindgram branding and graphite theme once the imported baseline is verified.
 
 ## Notes
-- User currently primarily works from Android/mobile and may not have a PC available.
-- Prefer GitHub-based edits and GitHub Actions for initial cloud builds.
-- Do not mark tasks complete without evidence (source changes or successful build logs).
-- Keep this file updated after each substantial work session: completed items, current blocker, and next concrete task.
+- User primarily works from Android/mobile.
+- The import workflow imports upstream recursively and pushes to a separate branch; it does not overwrite `main`.
+- Telegram upstream currently documents Android Studio 2025.1.4, Android NDK 27.2.12479018 and Android SDK 36. Build prerequisites, API configuration and possible upstream workflow incompatibilities remain to be verified.
+- Do not claim build/test success without actual CI evidence.
+- Preserve upstream licensing and notices; identify the client as unofficial.
