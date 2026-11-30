@@ -31,8 +31,7 @@ jobs:
           java-version: '17'
 
       # GitHub's Ubuntu runner already provides Android SDK command-line tools.
-      # setup-android@v3 currently attempts to install the obsolete "tools"
-      # SDK package, which is no longer published and fails before the build.
+      # setup-android@v3 tries to install the obsolete "tools" SDK package.
       - name: Install Android SDK packages
         shell: bash
         run: |
@@ -41,7 +40,7 @@ jobs:
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" --install \
+          yes | "$SDKMANAGER" --channel=0 --install \
             "platforms;android-36" \
             "build-tools;36.0.0" \
             "cmake;3.22.1" \
