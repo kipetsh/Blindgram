@@ -1,21 +1,32 @@
-# Blindgram
+# Blindgram roadmap
 
-**Telegram, but your way.**
+**Vision:** Telegram, but your way.  
+**Tagline:** DARK BY DESIGN.
 
-Blindgram is an experimental, unofficial Telegram Android client modification focused on customizable dark themes.
+## v0.1.0 — first working build
+- [ ] **P0** — Import/establish upstream Telegram Android source and confirm licensing/build prerequisites
+- [ ] **P0** — Create a reproducible GitHub Actions build workflow
+- [ ] **P1** — Apply Blindgram app name and basic branding
+- [ ] **P1** — Implement the initial graphite dark palette
+- [ ] **P1** — Preserve core login, chats, messaging and navigation
+- [ ] **P1** — Produce and verify a debug APK through Actions
+- [ ] **P2** — Document build steps, API credentials, and release/licensing requirements
 
-## v0.1.0 — initial milestone
-- [ ] Establish buildable Android project from Telegram's official Android source
-- [ ] Blindgram branding (app label, icon, about/version details)
-- [ ] Graphite dark theme
-- [ ] Preserve core chat, login, and messaging functionality
-- [ ] Cloud APK build via GitHub Actions
-- [ ] Document setup, credentials, build and licensing
+## Future ideas (not part of v0.1.0)
+- Blind Themes: theme presets and customization
+- Blind Control: settings hub for mod features
+- Chat styling and personalization
+- Privacy-oriented convenience settings
+- Quick actions and gesture customization
 
-## Design direction
-- Graphite background: `#17181D`
-- Surface: `#22242C`
-- Elevated surface: `#343744`
-- Accent (tentative): `#8B83FF`
+These are ideas, not commitments. Prioritize a stable first build before expanding scope.
 
-**DARK BY DESIGN.**
+## Design direction (tentative)
+| Token | Value |
+|---|---|
+| Background | `#17181D` |
+| Surface | `#22242C` |
+| Elevated | `#343744` |
+| Accent | `#8B83FF` |
+
+Palette may change after the first build.
