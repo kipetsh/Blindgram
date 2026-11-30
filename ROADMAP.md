@@ -4,8 +4,9 @@
 **Tagline:** DARK BY DESIGN.
 
 ## v0.1.0 — first working build
-- [ ] **P0** — Import/establish upstream Telegram Android source and confirm licensing/build prerequisites
-- [ ] **P0** — Create a reproducible GitHub Actions build workflow
+- [ ] **P0** — Import upstream Telegram Android source and confirm licensing/build prerequisites (workflow created; run pending)
+- [x] **P0** — Create GitHub Actions source-import workflow
+- [x] **P0** — Create GitHub Actions debug build workflow (not yet verified)
 - [ ] **P1** — Apply Blindgram app name and basic branding
 - [ ] **P1** — Implement the initial graphite dark palette
 - [ ] **P1** — Preserve core login, chats, messaging and navigation
@@ -18,8 +19,6 @@
 - Chat styling and personalization
 - Privacy-oriented convenience settings
 - Quick actions and gesture customization
-
-These are ideas, not commitments. Prioritize a stable first build before expanding scope.
 
 ## Design direction (tentative)
 | Token | Value |
