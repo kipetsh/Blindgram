@@ -24,7 +24,8 @@ jobs:
           git checkout -b telegram-source-import
           mkdir -p /tmp/blindgram-docs
           cp README.md AGENTS.md ROADMAP.md STATUS.md /tmp/blindgram-docs/
-          mkdir -p /tmp/blindgram-workflows/.github\n          cp -a .github/workflows /tmp/blindgram-workflows/.github/
+          mkdir -p /tmp/blindgram-workflows/.github
+          cp -a .github/workflows /tmp/blindgram-workflows/.github/
           git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/TelegramMessenger/Telegram-Android.git /tmp/telegram
           rsync -a --delete --exclude='.git' /tmp/telegram/ ./
           cp /tmp/blindgram-docs/AGENTS.md /tmp/blindgram-docs/ROADMAP.md /tmp/blindgram-docs/STATUS.md ./
