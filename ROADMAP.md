@@ -14,6 +14,7 @@
 - [ ] **P2** — Document build steps, API credentials, and release/licensing requirements
 
 ## Future ideas (not part of v0.1.0)
+- Connectivity diagnostics: investigate why native Telegram connectivity fails on certain networks and document lawful, safe troubleshooting; avoid building VPN/proxy infrastructure or circumvention features.
 - Blind Themes: theme presets and customization
 - Blind Control: settings hub for mod features
 - Chat styling and personalization
