@@ -30,13 +30,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # GitHub's Ubuntu runner already provides Android SDK command-line tools.
-      # setup-android@v3 tries to install the obsolete "tools" SDK package.
-      - name: Install Android SDK packages
+      - name: Cache Android SDK packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.ANDROID_HOME }}/platforms/android-36
+            ${{ env.ANDROID_HOME }}/build-tools/36.0.0
+            ${{ env.ANDROID_HOME }}/cmake/3.22.1
+            ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
+          key: ${{ runner.os }}-android-sdk-36-bt36-cmake3221-ndk272
+
+      - name: Install missing Android SDK packages
         shell: bash
         run: |
-          # GitHub's bash shell enables pipefail by default. Disable it because
-          # yes exits with SIGPIPE after sdkmanager has consumed its input.
           set +o pipefail
           set -eu
           test -n "${ANDROID_HOME:-}"
@@ -48,6 +54,9 @@ jobs:
             "build-tools;36.0.0" \
             "cmake;3.22.1" \
             "ndk;27.2.12479018"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Build debug APK
         run: ./gradlew --no-daemon :TMessagesProj_App:assembleAfatDebug
