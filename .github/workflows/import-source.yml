@@ -1,0 +1,47 @@
+name: Import Telegram Android source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Blindgram
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Import upstream source into a separate branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b telegram-source-import
+          mkdir -p /tmp/blindgram-docs
+          cp README.md AGENTS.md ROADMAP.md STATUS.md /tmp/blindgram-docs/
+          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/TelegramMessenger/Telegram-Android.git /tmp/telegram
+          rsync -a --delete --exclude='.git' /tmp/telegram/ ./
+          cp /tmp/blindgram-docs/AGENTS.md /tmp/blindgram-docs/ROADMAP.md /tmp/blindgram-docs/STATUS.md ./
+          cat > README.md <<'EOF'
+          # Blindgram
+
+          **Telegram, but your way.**
+
+          Blindgram is an unofficial Android client modification based on Telegram Android source.
+
+          > **DARK BY DESIGN.**
+
+          This branch contains imported upstream source as a foundation. Blindgram branding and theme changes are not yet implemented.
+
+          See [STATUS.md](STATUS.md), [ROADMAP.md](ROADMAP.md), and [AGENTS.md](AGENTS.md).
+
+          Blindgram is not affiliated with Telegram. Upstream license, notices and attribution are retained.
+          EOF
+          git add -A
+          git commit -m "Import Telegram Android upstream source"
+          git push origin telegram-source-import
