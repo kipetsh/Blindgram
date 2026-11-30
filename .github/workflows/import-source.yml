@@ -23,10 +23,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b telegram-source-import
           mkdir -p /tmp/blindgram-docs
-          cp README.md AGENTS.md ROADMAP.md STATUS.md /tmp/blindgram-docs/
+          cp README.md AGENTS.md ROADMAP.md STATUS.md /tmp/blindgram-docs/\n          cp -a .github /tmp/blindgram-workflows
           git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/TelegramMessenger/Telegram-Android.git /tmp/telegram
           rsync -a --delete --exclude='.git' /tmp/telegram/ ./
-          cp /tmp/blindgram-docs/AGENTS.md /tmp/blindgram-docs/ROADMAP.md /tmp/blindgram-docs/STATUS.md ./
+          cp /tmp/blindgram-docs/AGENTS.md /tmp/blindgram-docs/ROADMAP.md /tmp/blindgram-docs/STATUS.md ./\n          mkdir -p .github\n          cp -a /tmp/blindgram-workflows/workflows .github/
           cat > README.md <<'EOF'
           # Blindgram
 
