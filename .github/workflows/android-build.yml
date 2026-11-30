@@ -35,7 +35,9 @@ jobs:
       - name: Install Android SDK packages
         shell: bash
         run: |
-          set -euo pipefail
+          # Do not enable pipefail: yes may receive SIGPIPE after sdkmanager
+          # has accepted all licenses, even when sdkmanager exits successfully.
+          set -eu
           test -n "${ANDROID_HOME:-}"
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
           test -x "$SDKMANAGER"
