@@ -35,8 +35,9 @@ jobs:
       - name: Install Android SDK packages
         shell: bash
         run: |
-          # Do not enable pipefail: yes may receive SIGPIPE after sdkmanager
-          # has accepted all licenses, even when sdkmanager exits successfully.
+          # GitHub's bash shell enables pipefail by default. Disable it because
+          # yes exits with SIGPIPE after sdkmanager has consumed its input.
+          set +o pipefail
           set -eu
           test -n "${ANDROID_HOME:-}"
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
