@@ -1,0 +1,90 @@
+name: Blindgram Android build
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/android-build.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      TELEGRAM_API_ID: '35378963'
+      BLINDGRAM_PACKAGE: app.blindgram.android
+    steps:
+      - name: Check Telegram application credentials
+        env:
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        shell: bash
+        run: |
+          if [[ ! "$TELEGRAM_API_HASH" =~ ^[0-9a-fA-F]{32}$ ]]; then
+            echo '::error::Set TELEGRAM_API_HASH in the repository Actions secrets.'
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          repository: TelegramMessenger/Telegram-Android
+          ref: 7606ec2c479e52973bb7f6bee76ce30dfa925370
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK packages
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+
+      - name: Configure Blindgram
+        env:
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          def replace(path, pattern, replacement):
+              source = Path(path)
+              updated, count = re.subn(pattern, replacement, source.read_text(encoding="utf-8"))
+              if count != 1:
+                  raise SystemExit(f"Unexpected upstream configuration in {path}")
+              source.write_text(updated, encoding="utf-8")
+
+          package = os.environ["BLINDGRAM_PACKAGE"]
+          vars_path = "TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java"
+          replace(vars_path, r"(public static int APP_ID = )\d+;", lambda match:
+                  f'{match[1]}{os.environ["TELEGRAM_API_ID"]};')
+          replace(vars_path, r'(public static String APP_HASH = )"[^"]*";', lambda match:
+                  f'{match[1]}"{os.environ["TELEGRAM_API_HASH"]}";')
+          replace("gradle.properties", r"(?m)^APP_PACKAGE=.*$", f"APP_PACKAGE={package}")
+          replace("TMessagesProj/config/release/AndroidManifest_standalone.xml",
+                  r'android:label="@string/AppName"', 'android:label="Blindgram"')
+
+          # Match the package in the sample Firebase files so the project compiles.
+          # Push delivery needs a Firebase project registered for Blindgram.
+          for config in (Path("TMessagesProj_AppStandalone/google-services.json"),):
+              data = json.loads(config.read_text(encoding="utf-8"))
+              for client in data["client"]:
+                  info = client["client_info"]["android_client_info"]
+                  if info["package_name"] == "org.telegram.messenger.web":
+                      info["package_name"] = package + ".web"
+              config.write_text(json.dumps(data), encoding="utf-8")
+          PY
+
+      - name: Build standalone APK
+        run: bash gradlew --no-daemon :TMessagesProj_AppStandalone:assembleAfatStandalone
+
+      - name: Verify the APK exists
+        run: |
+          mapfile -t apks < <(find TMessagesProj_AppStandalone/build/outputs/apk -type f -name '*.apk')
+          test "${#apks[@]}" -eq 1
+          test -s "${apks[0]}"
