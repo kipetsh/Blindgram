@@ -72,6 +72,12 @@ jobs:
           replace("TMessagesProj/config/release/AndroidManifest_standalone.xml",
                   r'android:label="@string/AppName"', 'android:label="Blindgram"')
 
+          dialogs = "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
+          replace(dialogs, re.escape("                logoDrawable = context.getResources().getDrawable(R.drawable.telegram_logo_2).mutate();\n                logoDrawable.setBounds(0, dp(2), logoDrawable.getIntrinsicWidth(), dp(2) + logoDrawable.getIntrinsicHeight());\n                // a new drawable (also when the view is recreated after a theme switch made elsewhere): remember its tint, the\n                // theme hook only recolors when the color differs from the last one applied\n                logoDrawable.setColorFilter(lastLogoDrawableColor = getThemedColor(Theme.key_telegram_color_dialogsLogo), PorterDuff.Mode.MULTIPLY);\n                SpannableStringBuilder ssb = new SpannableStringBuilder(getString(R.string.AppName));\n                ssb.setSpan(new ImageSpan(logoDrawable), 0, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);\n                actionBar.setTitle(ssb, statusDrawable);\n"), "                actionBar.setTitle(\"Blindgram\", statusDrawable);\n")
+          replace(dialogs, re.escape("                    if (logoDrawable != null) {\n                        final int logoColor = getThemedColor(Theme.key_telegram_color_dialogsLogo);\n                        if (logoColor != lastLogoDrawableColor) {\n                            lastLogoDrawableColor = logoColor;\n                            logoDrawable.setColorFilter(logoColor, PorterDuff.Mode.MULTIPLY);\n                        }\n                    }\n"), "")
+          replace(dialogs, re.escape("    private Drawable logoDrawable;\n"), "")
+          replace(dialogs, re.escape("    private int lastLogoDrawableColor;\n"), "")
+
           # Match the package in the sample Firebase files so the project compiles.
           # Push delivery needs a Firebase project registered for Blindgram.
           for config in (Path("TMessagesProj_AppStandalone/google-services.json"),):
