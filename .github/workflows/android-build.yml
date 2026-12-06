@@ -12,7 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 110
     env:
       TELEGRAM_API_ID: '35378963'
       BLINDGRAM_PACKAGE: app.blindgram.android
@@ -89,8 +89,11 @@ jobs:
               config.write_text(json.dumps(data), encoding="utf-8")
           PY
 
+      - name: Check archive tool
+        run: command -v 7z
+
       - name: Build standalone APK
-        run: bash gradlew --no-daemon :TMessagesProj_AppStandalone:assembleAfatStandalone
+        run: bash gradlew --no-daemon --console=plain :TMessagesProj_AppStandalone:assembleAfatStandalone
 
       - name: Verify and stage the APK
         run: |
