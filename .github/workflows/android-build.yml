@@ -1,9 +1,6 @@
 name: Blindgram Android APK
 
 on:
-  push:
-    branches: [main]
-    paths: [.github/workflows/android-build.yml]
   workflow_dispatch:
 
 permissions:
@@ -17,6 +14,12 @@ jobs:
       TELEGRAM_API_ID: '35378963'
       BLINDGRAM_PACKAGE: app.blindgram.android
     steps:
+      - name: Check APK delivery access
+        if: ${{ !github.event.repository.private }}
+        run: |
+          echo '::error::Personal APK builds require a private repository.'
+          exit 1
+
       - name: Check Telegram application credentials
         env:
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
@@ -89,9 +92,6 @@ jobs:
               config.write_text(json.dumps(data), encoding="utf-8")
           PY
 
-      - name: Check archive tool
-        run: command -v 7z
-
       - name: Build standalone APK
         run: bash gradlew --no-daemon --console=plain :TMessagesProj_AppStandalone:assembleAfatStandalone
 
@@ -102,16 +102,9 @@ jobs:
           test -s "${apks[0]}"
           cp "${apks[0]}" "$RUNNER_TEMP/Blindgram.apk"
 
-      - name: Encrypt the APK for personal testing
-        env:
-          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
-        working-directory: ${{ runner.temp }}
-        run: 7z a -t7z -mhe=on -mx=0 "-p$TELEGRAM_API_HASH" Blindgram.7z Blindgram.apk
-
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: Blindgram-APK
-          path: ${{ runner.temp }}/Blindgram.7z
+          path: ${{ runner.temp }}/Blindgram.apk
+          archive: false
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
