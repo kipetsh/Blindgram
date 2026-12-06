@@ -1,9 +1,10 @@
-name: Blindgram Android build
+name: Blindgram Android APK
 
 on:
-  push:
+  workflow_run:
+    workflows: [Blindgram Android build]
+    types: [completed]
     branches: [main]
-    paths: [.github/workflows/android-build.yml]
   workflow_dispatch:
 
 permissions:
@@ -11,6 +12,7 @@ permissions:
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha == '4cb10d47dde629fe4542d786b41e7ddfab180b23')
     runs-on: ubuntu-latest
     timeout-minutes: 55
     env:
@@ -92,8 +94,23 @@ jobs:
       - name: Build standalone APK
         run: bash gradlew --no-daemon :TMessagesProj_AppStandalone:assembleAfatStandalone
 
-      - name: Verify the APK exists
+      - name: Verify and stage the APK
         run: |
           mapfile -t apks < <(find TMessagesProj_AppStandalone/build/outputs/apk -type f -name '*.apk')
           test "${#apks[@]}" -eq 1
           test -s "${apks[0]}"
+          cp "${apks[0]}" "$RUNNER_TEMP/Blindgram.apk"
+
+      - name: Encrypt the APK for personal testing
+        env:
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        working-directory: ${{ runner.temp }}
+        run: 7z a -t7z -mhe=on -mx=0 "-p$TELEGRAM_API_HASH" Blindgram.7z Blindgram.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Blindgram-APK
+          path: ${{ runner.temp }}/Blindgram.7z
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
